@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- ផ្នែកបង្ហាញ Message -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-3">
+        <!-- ផ្នែកខាងឆ្វេង៖ បន្ថែមទំនិញ -->
+        <div class="col-lg-7">
+            <div class="card pos-card p-4">
+                <h4 class="mb-4"><i class="bi bi-cart-plus me-2"></i>បន្ថែមទំនិញក្នុងវិក្កយបត្រ #{{ order.pk }}</h4>
+                
+                <form method="post" class="row g-3 mb-4">
+                    {% csrf_token %}
+                    <div class="col-md-7">
+                        <label class="form-label">ជ្រើសរើសទំនិញ</label>
+                        {{ item_form.product }} 
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">ចំនួន</label>
+                        {{ item_form.quantity }}
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-pos w-100">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="product-grid">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ទំនិញ</th>
+                                <th>តម្លៃរាយ</th>
+                                <th class="text-center">ចំនួន</th>
+                                <th class="text-end">សរុប</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ item.product.name }}</div>
+                                    <small class="text-muted">ID: {{ item.product.id }}</small>
+                                </td>
+                                <td>${{ item.unit_price }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end fw-bold">${{ item.subtotal }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">មិនទាន់មានទំនិញនៅឡើយ</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ផ្នែកខាងស្តាំ៖ សរុបប្រាក់ និងប៊ូតុងបញ្ជា -->
+        <div class="col-lg-5">
+            <div class="card pos-card p-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="text-secondary mb-4">ព័ត៌មានវិក្កយបត្រ</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>អ្នកលក់៖</span>
+                        <span class="fw-bold">{{ order.cashier }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>ស្ថានភាព៖</span>
+                        <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+                    </div>
+                    <hr>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="h4 mb-0">សរុបត្រូវបង់៖</span>
+                        <span class="total-amount">${{ order.total }}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" name="mark_paid" class="btn btn-success btn-pos btn-lg w-100 mb-2">
+                                <i class="bi bi-cash-stack me-2"></i> បង់ប្រាក់រួចរាល់
+                            </button>
+                        </form>
+                        
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{% url 'order_list' %}" class="btn btn-outline-secondary btn-pos w-100">
+                                    <i class="bi bi-arrow-left"></i> ត្រឡប់ក្រោយ
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'cancel_order' order.pk %}" class="btn btn-outline-danger btn-pos w-100" 
+                                   onclick="return confirm('តើអ្នកពិតជាចង់លុបចោលវិក្កយបត្រនេះមែនទេ?')">
+                                    <i class="bi bi-trash"></i> លុបចោល
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

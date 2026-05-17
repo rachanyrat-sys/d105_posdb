@@ -1,0 +1,78 @@
+<!-- sales/templates/sales/product_detail.html -->
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>🛒 POS — {{ product.name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f0f4f8; }
+        h1   { color: #1a202c; }
+        .detail-card { background: white; border-radius: 10px; padding: 30px; margin: 20px 0;
+                       box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .badge { display: inline-block; padding: 5px 12px; border-radius: 12px; font-size: 0.9em;
+                 background: #ebf8ff; color: #2b6cb0; font-weight: bold; }
+        .price  { font-size: 2em; font-weight: bold; color: #276749; margin: 10px 0; }
+        .stock  { font-size: 1.1em; color: #718096; margin: 10px 0; }
+        .low    { color: #c53030; font-weight: bold; }
+        .info-row { margin: 15px 0; display: flex; gap: 20px; }
+        .info-label { font-weight: bold; color: #4a5568; min-width: 150px; }
+        .info-value { color: #2d3748; }
+        .back-link { display: inline-block; margin: 20px 0; padding: 10px 20px; background: #2b6cb0; color: white;
+                     text-decoration: none; border-radius: 5px; transition: background 0.3s; }
+        .back-link:hover { background: #1d4f8c; }
+        nav a   { margin-right: 16px; color: #2b6cb0; }
+    </style>
+</head>
+<body>
+    <h1>🛒 ព័ត៌មានលម្អិតផលិតផល</h1>
+    <nav>
+        <a href="/sales/products/">ផលិតផល</a>
+        <a href="/sales/orders/">ការបញ្ជាទិញ</a>
+        <a href="/admin/">Admin</a>
+        <a href="{% url 'my_orders' %}">វិក្កយបត្ររបស់ខ្ញុំ</a>
+    </nav>
+
+    <div class="detail-card">
+        <h2>{{ product.name }}</h2>
+        <span class="badge">{{ product.get_category_display }}</span>
+
+        <div class="info-row">
+            <div class="info-label">តម្លៃ:</div>
+            <div class="info-value">
+                <p class="price">${{ product.price }}</p>
+            </div>
+        </div>
+
+        {% if product.barcode %}
+        <div class="info-row">
+            <div class="info-label">Barcode:</div>
+            <div class="info-value">{{ product.barcode }}</div>
+        </div>
+        {% endif %}
+
+        <div class="info-row">
+            <div class="info-label">ស្តុក:</div>
+            <div class="info-value">
+                {% if product.stock <= 5 %}
+                <p class="low">⚠️ ស្តុកទាប: {{ product.stock }} នៅសល់</p>
+                {% else %}
+                <p class="stock">{{ product.stock }} ឯកតា</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-row">
+            <div class="info-label">ស្ថានភាព:</div>
+            <div class="info-value">
+                {% if product.is_active %}
+                <span style="color: #276749; font-weight: bold;">✓ សកម្ម</span>
+                {% else %}
+                <span style="color: #c53030; font-weight: bold;">✗ អសកម្ម</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <a href="/sales/products/" class="back-link">← ត្រលប់ទៅបញ្ជីផលិតផល</a>
+</body>
+</html>
